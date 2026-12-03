@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>STAR COMMAND RENTAL | Retro Toy Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Fredoka:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky-bg: #29a8df;
+      --toy-red: #e62e2d;
+      --toy-yellow: #ffd21f;
+      --toy-cream: #fffdf5;
+      --toy-ink: #17223b;
+      --toy-border: 3px solid #17223b;
+      --toy-shadow: 5px 5px 0px #17223b;
+      --toy-shadow-sm: 3px 3px 0px #17223b;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      color: var(--toy-ink);
+      background-color: var(--sky-bg);
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(255, 255, 255, 0.55) 0 42px, transparent 43px),
+        radial-gradient(circle at 17% 17%, rgba(255, 255, 255, 0.55) 0 32px, transparent 33px),
+        radial-gradient(circle at 84% 12%, rgba(255, 255, 255, 0.5) 0 48px, transparent 49px),
+        radial-gradient(circle at 79% 16%, rgba(255, 255, 255, 0.5) 0 34px, transparent 35px),
+        linear-gradient(180deg, #4cc3f7 0%, #29a8df 55%, #1c88c7 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-toy {
+      font-family: 'Fredoka', 'Chakra Petch', 'IBM Plex Sans Thai', sans-serif;
+    }
+
+    .toy-panel {
+      background: var(--toy-cream);
+      border: var(--toy-border);
+      box-shadow: var(--toy-shadow);
+      border-radius: 22px;
+    }
+
+    .toy-btn {
+      border: var(--toy-border);
+      box-shadow: var(--toy-shadow-sm);
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .toy-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #17223b;
+    }
+
+    .toy-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 0px 0px 0px #17223b;
+    }
+
+    .toy-btn-red {
+      background-color: var(--toy-red);
+      color: #ffffff;
+    }
+    .toy-btn-red:hover { background-color: #f23b3a; }
+
+    .toy-btn-yellow {
+      background-color: var(--toy-yellow);
+      color: var(--toy-ink);
+    }
+    .toy-btn-yellow:hover { background-color: #ffe052; }
+
+    .toy-btn-sky {
+      background-color: #7dd3fc;
+      color: var(--toy-ink);
+    }
+
+    .toy-input {
+      width: 100%;
+      background: #ffffff;
+      border: 2.5px solid var(--toy-ink);
+      border-radius: 13px;
+      padding: 11px 14px;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--toy-ink);
+      outline: none;
+      box-shadow: inset 0 2px 0 rgba(23, 34, 59, 0.06);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .toy-input:focus {
+      border-color: var(--toy-red);
+      box-shadow: 0 0 0 3px rgba(255, 210, 31, 0.55);
+    }
+
+    .sidebar {
+      width: 295px;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 50;
+      padding: 18px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .main-content {
+      margin-left: 295px;
+      min-height: 100vh;
+      padding: 24px;
+      transition: margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mobile-header {
+      display: none;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 34, 59, 0.55);
+      z-index: 45;
+    }
+    .sidebar-overlay.active { display: block; }
+
+    @media (max-width: 1024px) {
+      .sidebar {
+        transform: translateX(-105%);
+        background: transparent;
+      }
+      .sidebar.active { transform: translateX(0); }
+      .main-content {
+        margin-left: 0;
+        padding: 82px 16px 32px;
+      }
+      .mobile-header {
+        display: flex;
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: 64px;
+        padding: 0 14px;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--toy-yellow);
+        border-bottom: 3px solid var(--toy-ink);
+        z-index: 40;
+      }
+    }
+
+    #product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    @media (min-width: 768px) {
+      #product-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    }
+    @media (min-width: 1320px) {
+      #product-grid { grid-template-columns: repeat(4, 1fr); gap: 22px; }
+    }
+
+    .product-card {
+      background: var(--toy-cream);
+      border: var(--toy-border);
+      box-shadow: var(--toy-shadow-sm);
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .product-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0px var(--toy-ink);
+    }
+
+    .product-img-white {
+      aspect-ratio: 1 / 1;
+      background-color: #ffffff;
+      border: 2.5px solid var(--toy-ink);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .product-img-white img {
+      width: 85%;
+      height: 85%;
+      object-fit: contain;
+      background-color: #ffffff;
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .type-pill.active {
+      background-color: var(--toy-ink);
+      color: var(--toy-yellow);
+      border-color: var(--toy-ink);
+    }
+    .type-pill:not(.active) {
+      background-color: #ffffff;
+      color: var(--toy-ink);
+      border-color: var(--toy-ink);
+    }
+
+    #loading-overlay, #done-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 34, 59, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    #toast-box {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 110;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: calc(100vw - 40px);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-box"></div>
+
+  <!-- Mobile Header -->
+  <header class="mobile-header">
+    <div class="flex items-center gap-2.5">
+      <button onclick="toggleSidebar()" class="w-10 h-10 toy-btn toy-btn-red flex items-center justify-center">
+        <i class="fas fa-bars"></i>
+      </button>
+      <span class="font-toy text-lg font-bold tracking-wide text-[#17223b]">TOY RENTAL</span>
+    </div>
+    <button onclick="showCartView()" class="px-3.5 py-2 toy-btn toy-btn-red text-xs flex items-center gap-2">
+      <i class="fas fa-shopping-basket"></i>
+      <span>ตะกร้า</span>
+      <span id="mobile-cart-badge" class="bg-[#ffd21f] text-[#17223b] px-2 py-0.5 rounded-md font-bold">0</span>
+    </button>
+  </header>
+
+  <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar-panel" class="sidebar">
+    <div class="toy-panel h-full p-4 flex flex-col justify-between">
+      <div class="overflow-y-auto pr-0.5">
+        <div class="bg-[#e62e2d] border-[2.5px] border-[#17223b] rounded-2xl p-3.5 mb-4 text-white shadow-[3px_3px_0px_#17223b]">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#ffd21f] border-2 border-[#17223b] flex items-center justify-center text-[#17223b] text-lg font-bold">
+              <i class="fas fa-rocket"></i>
+            </div>
+            <div>
+              <div class="font-toy text-base font-bold leading-tight tracking-wide">STAR RENTAL</div>
+              <div class="text-[11px] text-[#ffd21f] font-semibold">RETRO TOY EDITION</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3.5">
+          <input type="text" id="search-input" onkeyup="handleSearch()" placeholder="ค้นหาของเล่น / อุปกรณ์..." class="toy-input py-2.5 text-sm">
+        </div>
+
+        <button onclick="showCatalogView('ALL'); closeMobileMenu();" class="w-full mb-2 px-3.5 py-2.5 toy-btn toy-btn-yellow text-left text-xs flex items-center justify-between">
+          <span><i class="fas fa-star mr-2"></i>สินค้าทั้งหมด</span>
+          <span id="all-count-badge" class="bg-white border-2 border-[#17223b] px-2 py-0.5 rounded-md text-[11px]">0</span>
+        </button>
+
+        <div id="category-menu" class="space-y-1.5 mt-2"></div>
+      </div>
+
+      <div class="pt-3 mt-3 border-t-[2.5px] border-[#17223b] space-y-2">
+        <button onclick="loadCatalog()" class="w-full px-3 py-2 toy-btn toy-btn-sky text-xs flex items-center justify-center gap-1.5">
+          <i class="fas fa-rotate-right"></i> รีเฟรชข้อมูลชีต
+        </button>
+        <button onclick="showCartView(); closeMobileMenu();" class="w-full px-4 py-3 toy-btn toy-btn-red flex items-center justify-between text-sm">
+          <span><i class="fas fa-shopping-basket mr-2"></i>ไปหน้าตะกร้า</span>
+          <span id="desktop-cart-badge" class="bg-[#ffd21f] text-[#17223b] border-2 border-[#17223b] px-2.5 py-0.5 rounded-lg text-xs font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Area -->
+  <main class="main-content">
+
+    <!-- หน้า 1: เลือกสินค้า -->
+    <section id="catalog-view" class="view-section active max-w-7xl mx-auto">
+      <div class="toy-panel p-5 mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block bg-[#ffd21f] border-2 border-[#17223b] px-2.5 py-0.5 rounded-lg text-xs font-bold mb-1">
+            CATALOG
+          </span>
+          <h1 id="catalog-title" class="font-toy text-2xl md:text-3xl font-bold text-[#17223b]">สินค้าทั้งหมด</h1>
+        </div>
+        <button onclick="showCartView()" class="px-4 py-2.5 toy-btn toy-btn-red text-xs md:text-sm">
+          ดูตะกร้า (<span id="top-cart-count">0</span>)
+        </button>
+      </div>
+
+      <div id="product-grid"></div>
+    </section>
+
+    <!-- หน้า 2: ตะกร้าและข้อมูลผู้จอง -->
+    <section id="cart-view" class="view-section max-w-4xl mx-auto">
+      <div class="toy-panel p-5 md:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b-[3px] border-[#17223b]">
+          <div>
+            <span class="inline-block bg-[#7dd3fc] border-2 border-[#17223b] px-2.5 py-0.5 rounded-lg text-xs font-bold mb-1">
+              RENTAL CART & BOOKING
+            </span>
+            <h2 class="font-toy text-2xl md:text-3xl font-bold text-[#17223b]">ตะกร้าและข้อมูลผู้จอง</h2>
+          </div>
+          <button onclick="showCatalogView('ALL')" class="px-4 py-2 toy-btn toy-btn-yellow text-xs">
+            <i class="fas fa-arrow-left mr-1.5"></i>เลือกของเพิ่ม
+          </button>
+        </div>
+
+        <div class="mb-7">
+          <h3 class="font-bold text-base mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-[#e62e2d] text-white border-2 border-[#17223b] inline-flex items-center justify-center text-xs">1</span>
+            รายการที่เลือก
+          </h3>
+          <div id="cart-items-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-white border-[3px] border-[#17223b] rounded-2xl p-5 md:p-6 shadow-[4px_4px_0px_#17223b]">
+          <h3 class="text-lg md:text-xl font-bold text-[#17223b] mb-4">3. ข้อมูลผู้จอง</h3>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-bold mb-1.5">ชื่อลูกค้า / บริษัท <span class="text-[#e62e2d]">*</span></label>
+              <input type="text" id="f-customer-name" placeholder="กรอกชื่อลูกค้า หรือชื่อบริษัท" class="toy-input">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" id="btn-type-personal" onclick="setCustomerType('บุคคล')" class="type-pill active py-2.5 rounded-xl border-[2.5px] font-bold text-sm transition">
+                บุคคล
+              </button>
+              <button type="button" id="btn-type-company" onclick="setCustomerType('บริษัท')" class="type-pill py-2.5 rounded-xl border-[2.5px] font-bold text-sm transition">
+                บริษัท
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-1.5">ชื่อผู้ติดต่อ (ถ้าไม่ใช่ตัวเอง)</label>
+              <input type="text" id="f-contact-name" placeholder="ระบุชื่อผู้ติดต่อสำรอง" class="toy-input">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-bold mb-1.5">เบอร์โทรศัพท์ <span class="text-[#e62e2d]">*</span></label>
+                <input type="tel" id="f-phone" placeholder="081-234-5678" class="toy-input">
+              </div>
+              <div>
+                <label class="block text-sm font-bold mb-1.5">LINE ID (ถ้ามี)</label>
+                <input type="text" id="f-line-id" placeholder="เช่น @myline หรือ lineid" class="toy-input">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-bold mb-1.5">อีเมล (ถ้ามี)</label>
+                <input type="email" id="f-email" placeholder="example@email.com" class="toy-input">
+              </div>
+              <div>
+                <label class="block text-sm font-bold mb-1.5">สถานที่จัดงาน (ถ้ามี)</label>
+                <input type="text" id="f-venue" placeholder="ระบุสถานที่จัดงาน" class="toy-input">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-bold mb-1.5">ชื่องาน <span class="text-[#e62e2d]">*</span></label>
+                <input type="text" id="f-event-name" placeholder="ระบุชื่องาน" class="toy-input">
+              </div>
+              <div>
+                <label class="block text-sm font-bold mb-1.5">วันที่ยืม</label>
+                <input type="date" id="f-borrow-date" class="toy-input">
+              </div>
+              <div>
+                <label class="block text-sm font-bold mb-1.5">วันที่คืน</label>
+                <input type="date" id="f-return-date" class="toy-input">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-bold mb-1.5">วันงาน</label>
+                <input type="number" id="f-event-days" min="0" step="1" value="0" oninput="updateQueuePreview()" class="toy-input font-bold">
+                <span class="block text-xs text-slate-600 mt-1 font-medium">วันละ 1 คิว</span>
+              </div>
+              <div>
+                <label class="block text-sm font-bold mb-1.5">วันซ้อม / วันตั้ง</label>
+                <input type="number" id="f-prep-days" min="0" step="1" value="0" oninput="updateQueuePreview()" class="toy-input font-bold">
+                <span class="block text-xs text-slate-600 mt-1 font-medium">วันละครึ่งคิว</span>
+              </div>
+            </div>
+
+            <div class="bg-[#fff8d6] border-2 border-[#17223b] rounded-xl px-4 py-2.5 flex items-center justify-between text-sm font-bold">
+              <span>สรุปจำนวนคิวรวม</span>
+              <span id="queue-summary-text" class="text-[#e62e2d]">0 คิว</span>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-1.5">หมายเหตุ (ถ้ามี)</label>
+              <textarea id="f-note" rows="3" placeholder="รายละเอียดเพิ่มเติม..." class="toy-input"></textarea>
+            </div>
+
+            <button type="button" onclick="submitRentalToSheet()" class="w-full py-3.5 toy-btn toy-btn-red text-base font-toy tracking-wide mt-2">
+              <i class="fas fa-floppy-disk mr-2"></i>บันทึกข้อมูลลงชีท "Rental"
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Loading -->
+  <div id="loading-overlay">
+    <div class="toy-panel px-7 py-6 text-center">
+      <i class="fas fa-cog fa-spin text-3xl text-[#e62e2d] mb-2"></i>
+      <p id="loading-label" class="font-bold text-sm">กำลังเชื่อมต่อชีต...</p>
+    </div>
+  </div>
+
+  <!-- Done Modal -->
+  <div id="done-modal">
+    <div class="toy-panel p-7 max-w-sm w-full text-center">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-[#ffd21f] border-[2.5px] border-[#17223b] flex items-center justify-center text-2xl text-[#17223b]">
+        <i class="fas fa-check"></i>
+      </div>
+      <h3 class="font-toy text-xl font-bold">บันทึกเรียบร้อย!</h3>
+      <p class="text-sm text-slate-700 mt-1.5">ข้อมูลผู้จองและรายการอุปกรณ์ถูกบันทึกลงชีต <b>Rental</b> แล้ว</p>
+      <button onclick="closeDoneModal()" class="mt-5 w-full py-2.5 toy-btn toy-btn-yellow text-sm">ตกลง</button>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxd1q40j8LBtrLzzziWUUQCg53iHYH48YawAvys8OM8GydAsRKoqJsqeqHaVbdcy6uX/exec';
+    const WHITE_FALLBACK_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'><rect width='200' height='200' fill='%23ffffff'/><text x='100' y='105' font-size='16' font-family='sans-serif' fill='%2394a3b8' text-anchor='middle'>NO IMAGE</text></svg>";
+
+    let allItems = [];
+    let cart = [];
+    let customerType = 'บุคคล';
+
+    function toast(msg, isErr = false) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-xl border-[2.5px] border-[#17223b] shadow-[3px_3px_0px_#17223b] text-xs font-bold ${isErr ? 'bg-[#e62e2d] text-white' : 'bg-[#ffd21f] text-[#17223b]'}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function setLoading(show, text = 'กำลังโหลด...') {
+      document.getElementById('loading-label').textContent = text;
+      document.getElementById('loading-overlay').style.display = show ? 'flex' : 'none';
+    }
+
+    function setCustomerType(type) {
+      customerType = type;
+      document.getElementById('btn-type-personal').classList.toggle('active', type === 'บุคคล');
+      document.getElementById('btn-type-company').classList.toggle('active', type === 'บริษัท');
+    }
+
+    function updateQueuePreview() {
+      const ev = Number(document.getElementById('f-event-days').value) || 0;
+      const pr = Number(document.getElementById('f-prep-days').value) || 0;
+      const total = ev + (pr * 0.5);
+      document.getElementById('queue-summary-text').textContent = `${total} คิว`;
+    }
+
+    async function loadCatalog() {
+      setLoading(true, 'กำลังดึงข้อมูลสินค้า...');
+      try {
+        const url = new URL(API_URL);
+        url.searchParams.set('action', 'getInitialData');
+        url.searchParams.set('_t', Date.now());
+        const res = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error('คำตอบจาก API ไม่ใช่ JSON (ตรวจสิทธิ์ Deploy เป็น Anyone)');
+        }
+        setLoading(false);
+
+        if (data && data.success) {
+          allItems = [...(data.inventory || []), ...(data.walkieTalkie || [])];
+          document.getElementById('all-count-badge').textContent = allItems.length;
+          buildCategories();
+          renderGrid(allItems, 'สินค้าทั้งหมด');
+        } else {
+          renderGrid([], 'สินค้าทั้งหมด');
+          toast((data && data.error) || 'โหลดข้อมูลไม่สำเร็จ', true);
+        }
+      } catch (e) {
+        setLoading(false);
+        renderGrid([], 'สินค้าทั้งหมด');
+        toast(e && e.message ? e.message : 'เชื่อมต่อ API ไม่ได้', true);
+      }
+    }
+
+    function buildCategories() {
+      const cats = [...new Set(allItems.map(i => (i.category || 'GENERAL').toString().trim()))].filter(Boolean);
+      const menu = document.getElementById('category-menu');
+      menu.innerHTML = cats.map(c => `
+        <button onclick="filterCategory('${c.replace(/'/g, "\\'")}'); closeMobileMenu();" class="w-full px-3.5 py-2 toy-btn toy-btn-sky text-left text-xs truncate">
+          <i class="fas fa-tag mr-2"></i>${c}
+        </button>
+      `).join('');
+    }
+
+    function filterCategory(cat) {
+      const list = allItems.filter(i => (i.category || '').toString().trim() === cat);
+      renderGrid(list, cat);
+      showCatalogViewOnly();
+    }
+
+    function handleSearch() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      showCatalogViewOnly();
+      if (!q) {
+        renderGrid(allItems, 'สินค้าทั้งหมด');
+        return;
+      }
+      const list = allItems.filter(i =>
+        (i.name && i.name.toString().toLowerCase().includes(q)) ||
+        (i.detail && i.detail.toString().toLowerCase().includes(q)) ||
+        (i.category && i.category.toString().toLowerCase().includes(q))
+      );
+      renderGrid(list, `ค้นหา: "${q}"`);
+    }
+
+    function renderGrid(items, title) {
+      document.getElementById('catalog-title').textContent = title;
+      const grid = document.getElementById('product-grid');
+
+      if (!items.length) {
+        grid.innerHTML = `
+          <div class="col-span-full toy-panel p-10 text-center">
+            <p class="font-bold text-sm mb-3">ยังไม่มีรายการสินค้า หรือเชื่อมต่อชีตไม่สำเร็จ</p>
+            <button onclick="loadCatalog()" class="px-4 py-2 toy-btn toy-btn-yellow text-xs">ลองโหลดใหม่อีกครั้ง</button>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const imgSrc = item.image || WHITE_FALLBACK_IMG;
+        return `
+          <div class="product-card">
+            <div class="product-img-white">
+              <img src="${imgSrc}" alt="${item.name || ''}" onerror="this.src='${WHITE_FALLBACK_IMG}'">
+            </div>
+            <div class="text-[11px] font-bold uppercase text-[#1877b8] mb-0.5 truncate">${item.category || 'ITEM'}</div>
+            <div class="font-bold text-sm text-[#17223b] line-clamp-1 mb-1">${item.name || '-'}</div>
+            <div class="text-xs text-slate-600 line-clamp-2 mb-3 flex-1">${item.detail || ''}</div>
+            <button onclick="addToCart('${String(item.id).replace(/'/g, "\\'")}')" class="w-full py-2 toy-btn toy-btn-yellow text-xs">
+              <i class="fas fa-plus mr-1"></i>หยิบใส่ตะกร้า
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addToCart(id) {
+      const prod = allItems.find(x => String(x.id) === String(id));
+      if (!prod) return;
+      const found = cart.find(x => String(x.id) === String(prod.id));
+      if (found) {
+        found.qty += 1;
+      } else {
+        cart.push({ id: prod.id, name: prod.name, qty: 1 });
+      }
+      updateBadges();
+      toast(`เพิ่ม "${prod.name}" แล้ว`);
+    }
+
+    function changeCartQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateBadges();
+      renderCartItems();
+    }
+
+    function removeCartItem(idx) {
+      cart.splice(idx, 1);
+      updateBadges();
+      renderCartItems();
+    }
+
+    function updateBadges() {
+      const sum = cart.reduce((acc, item) => acc + item.qty, 0);
+      document.getElementById('desktop-cart-badge').textContent = sum;
+      document.getElementById('mobile-cart-badge').textContent = sum;
+      document.getElementById('top-cart-count').textContent = sum;
+    }
+
+    function renderCartItems() {
+      const box = document.getElementById('cart-items-list');
+      if (!cart.length) {
+        box.innerHTML = `<div class="bg-white border-2 border-dashed border-[#17223b] rounded-xl p-6 text-center text-sm font-semibold text-slate-600">ยังไม่มีของในตะกร้า สามารถกรอกข้อมูลผู้จองหรือกลับไปเลือกของเพิ่มได้</div>`;
+        return;
+      }
+      box.innerHTML = cart.map((item, idx) => `
+        <div class="bg-white border-[2.5px] border-[#17223b] rounded-xl p-3 flex items-center justify-between gap-3">
+          <div class="font-bold text-sm truncate">${item.name}</div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="changeCartQty(${idx}, -1)" class="w-8 h-8 toy-btn toy-btn-yellow text-xs">-</button>
+            <span class="w-8 text-center font-bold text-sm">${item.qty}</span>
+            <button onclick="changeCartQty(${idx}, 1)" class="w-8 h-8 toy-btn toy-btn-yellow text-xs">+</button>
+            <button onclick="removeCartItem(${idx})" class="w-8 h-8 toy-btn toy-btn-red text-xs"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function showCatalogViewOnly() {
+      document.getElementById('catalog-view').classList.add('active');
+      document.getElementById('cart-view').classList.remove('active');
+    }
+
+    function showCatalogView(mode) {
+      if (mode === 'ALL') renderGrid(allItems, 'สินค้าทั้งหมด');
+      showCatalogViewOnly();
+    }
+
+    function showCartView() {
+      renderCartItems();
+      updateQueuePreview();
+      document.getElementById('catalog-view').classList.remove('active');
+      document.getElementById('cart-view').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar-panel').classList.toggle('active');
+      document.querySelector('.sidebar-overlay').classList.toggle('active');
+    }
+
+    function closeMobileMenu() {
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar-panel').classList.remove('active');
+        document.querySelector('.sidebar-overlay').classList.remove('active');
+      }
+    }
+
+    async function submitRentalToSheet() {
+      const customerName = document.getElementById('f-customer-name').value.trim();
+      const phone = document.getElementById('f-phone').value.trim();
+      const eventName = document.getElementById('f-event-name').value.trim();
+
+      if (!customerName || !phone || !eventName) {
+        toast('กรุณากรอก ชื่อลูกค้า/บริษัท, เบอร์โทรศัพท์ และชื่องาน', true);
+        return;
+      }
+
+      const payload = {
+        action: 'saveRentalBooking',
+        data: {
+          customerType,
+          customerName,
+          contactName: document.getElementById('f-contact-name').value.trim(),
+          phone,
+          email: document.getElementById('f-email').value.trim(),
+          lineId: document.getElementById('f-line-id').value.trim(),
+          eventName,
+          venue: document.getElementById('f-venue').value.trim(),
+          borrowDate: document.getElementById('f-borrow-date').value,
+          returnDate: document.getElementById('f-return-date').value,
+          eventDays: Number(document.getElementById('f-event-days').value) || 0,
+          prepDays: Number(document.getElementById('f-prep-days').value) || 0,
+          note: document.getElementById('f-note').value.trim(),
+          items: cart
+        }
+      };
+
+      setLoading(true, 'กำลังบันทึกลงชีท Rental...');
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        let out;
+        try {
+          out = JSON.parse(text);
+        } catch (err) {
+          throw new Error('บันทึกไม่สำเร็จ: ตรวจสอบการ Deploy Web App เป็น Anyone');
+        }
+        setLoading(false);
+
+        if (out && out.success) {
+          cart = [];
+          updateBadges();
+          document.getElementById('done-modal').style.display = 'flex';
+        } else {
+          toast((out && out.error) || 'บันทึกไม่สำเร็จ', true);
+        }
+      } catch (e) {
+        setLoading(false);
+        toast(e && e.message ? e.message : 'ส่งข้อมูลไม่สำเร็จ', true);
+      }
+    }
+
+    function closeDoneModal() {
+      document.getElementById('done-modal').style.display = 'none';
+      showCatalogView('ALL');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const todayStr = new Date().toISOString().split('T')[0];
+      const bEl = document.getElementById('f-borrow-date');
+      if (bEl && !bEl.value) bEl.value = todayStr;
+      loadCatalog();
+    });
+  </script>
+</body>
+</html>
